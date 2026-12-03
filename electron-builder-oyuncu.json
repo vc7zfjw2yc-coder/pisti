@@ -1,0 +1,10 @@
+{
+  "appId": "com.alikiyak.pisti.oyuncu",
+  "productName": "Pisti Oyuncu",
+  "copyright": "Pişti Yöneticisi: Ali Kıyak",
+  "extraMetadata": { "main": "main-oyuncu.js" },
+  "files": ["main.js", "main-oyuncu.js", "index.html", "manifest.json", "icon-180.png", "icon-512.png", "oyuncu/**"],
+  "directories": { "output": "dist-oyuncu" },
+  "win": { "target": "portable", "icon": "oyuncu/icon-512.png" },
+  "portable": { "artifactName": "Pisti-Oyuncu.exe" }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-oyuncu/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/yonetici/assets/
+android/app/src/oyuncu/assets/
+ios/Yonetici/www/
+ios/Oyuncu/www/
+ios/build/
+ios/Pisti.xcodeproj/
+ios/Yonetici/Info.plist
+ios/Oyuncu/Info.plist

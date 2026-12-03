@@ -1,0 +1,43 @@
+name: iPhone IPA derle
+
+# GitHub Mac sunucusu bu hesapta açılmıyor; sadece elle başlatılır. iPhone için Codemagic kullan (codemagic.yaml).
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen kur
+        run: brew install xcodegen
+      - name: Oyun dosyalarını kopyala
+        run: |
+          mkdir -p ios/Yonetici/www ios/Oyuncu/www
+          cp index.html manifest.json icon-180.png icon-512.png ios/Yonetici/www/
+          cp oyuncu/index.html oyuncu/manifest.json oyuncu/icon-180.png oyuncu/icon-512.png ios/Oyuncu/www/
+      - name: Xcode projesi oluştur
+        run: cd ios && xcodegen generate
+      - name: Derle (imzasız)
+        run: |
+          cd ios
+          for T in Pisti PistiOyuncu; do
+            xcodebuild -project Pisti.xcodeproj -target "$T" -configuration Release -sdk iphoneos \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -20
+          done
+      - name: IPA paketle
+        run: |
+          cd ios/build/Release-iphoneos
+          for T in Pisti PistiOyuncu; do
+            rm -rf Payload && mkdir Payload && cp -R "$T.app" Payload/
+            zip -qr "$GITHUB_WORKSPACE/$T.ipa" Payload
+          done
+          ls -la $GITHUB_WORKSPACE/*.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pisti-iPhone
+          path: Pisti.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pisti-Oyuncu-iPhone
+          path: PistiOyuncu.ipa

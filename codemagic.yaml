@@ -1,0 +1,44 @@
+# Codemagic (ücretsiz Mac sunucusu) ile imzasız iPhone IPA derlemesi
+workflows:
+  ios-ipa:
+    name: iPhone IPA (imzasız)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+    when:
+      changeset:
+        includes:
+          - index.html
+          - oyuncu/
+          - ios/
+          - codemagic.yaml
+    scripts:
+      - name: XcodeGen kur
+        script: brew install xcodegen
+      - name: Oyun dosyalarını kopyala ve projeyi oluştur
+        script: |
+          mkdir -p ios/Yonetici/www ios/Oyuncu/www
+          cp index.html manifest.json icon-180.png icon-512.png ios/Yonetici/www/
+          cp oyuncu/index.html oyuncu/manifest.json oyuncu/icon-180.png oyuncu/icon-512.png ios/Oyuncu/www/
+          cd ios && xcodegen generate
+      - name: Derle ve IPA paketle
+        script: |
+          cd ios
+          for T in Pisti PistiOyuncu; do
+            xcodebuild -project Pisti.xcodeproj -target "$T" -configuration Release -sdk iphoneos \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -20
+          done
+          mkdir -p "$CM_BUILD_DIR/out"
+          cd build/Release-iphoneos
+          for T in Pisti PistiOyuncu; do
+            rm -rf Payload && mkdir Payload && cp -R "$T.app" Payload/
+            zip -qr "$CM_BUILD_DIR/out/$T.ipa" Payload
+          done
+    artifacts:
+      - out/*.ipa

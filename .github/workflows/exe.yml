@@ -1,0 +1,30 @@
+name: PC exe derle
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Paketleri kur
+        run: npm install --no-audit --no-fund
+      - name: Pişti Yönetici exe
+        run: npx electron-builder --win portable --x64 --publish never
+      - name: Pişti Oyuncu exe
+        run: npx electron-builder --win portable --x64 --publish never --config electron-builder-oyuncu.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pisti-PC
+          path: dist/Pisti.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pisti-Oyuncu-PC
+          path: dist-oyuncu/Pisti-Oyuncu.exe

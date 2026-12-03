@@ -1,0 +1,36 @@
+name: Android APK derle
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Oyun dosyalarını APK'lara kopyala
+        run: |
+          mkdir -p android/app/src/yonetici/assets android/app/src/oyuncu/assets
+          cp index.html manifest.json icon-180.png icon-512.png android/app/src/yonetici/assets/
+          cp oyuncu/index.html oyuncu/manifest.json oyuncu/icon-180.png oyuncu/icon-512.png android/app/src/oyuncu/assets/
+      - name: APK'ları derle
+        run: cd android && gradle assembleRelease --no-daemon
+      - run: |
+          cp android/app/build/outputs/apk/yonetici/release/app-yonetici-release.apk Pisti.apk
+          cp android/app/build/outputs/apk/oyuncu/release/app-oyuncu-release.apk Pisti-Oyuncu.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pisti-Android
+          path: Pisti.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pisti-Oyuncu-Android
+          path: Pisti-Oyuncu.apk
